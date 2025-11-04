@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🌞 Circuitech Solar Dashboard</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* ====== GLOBAL ====== */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+      margin: 0;
+      color: #222;
+      overflow-x: hidden;
+    }
+
+    /* ====== NAVBAR ====== */
+    header {
+      background: linear-gradient(90deg, #0078ff, #00c6ff);
+      color: white;
+      padding: 10px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: 55px;
+    }
+
+    header h1 {
+      font-size: 1.3em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    nav a {
+      color: #fff;
+      margin-left: 20px;
+      text-decoration: none;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: 0.3s;
+    }
+    nav a:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* ====== DASHBOARD ====== */
+    .cards-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 25px;
+      padding: 50px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      padding: 18px;
+      transition: 0.3s;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 5px;
+      width: 100%;
+      background: linear-gradient(90deg, #0078ff, #00e5ff);
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+    }
+
+    .card h3 {
+      font-size: 1.1em;
+      font-weight: 600;
+      color: #004c91;
+    }
+
+    .value {
+      font-size: 1.8em;
+      color: #0078ff;
+      font-weight: 700;
+      margin: 10px 0;
+    }
+
+    /* ====== BACKGROUND ANIMATION ====== */
+    .solar-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(255,230,130,0.3), transparent 60%);
+      animation: pulse 8s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+    }
+
+    .light-particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: rgba(255, 215, 0, 0.6);
+      border-radius: 50%;
+      animation: float 10s linear infinite;
+    }
+
+    @keyframes float {
+      from { transform: translateY(100vh) scale(0.8); opacity: 0.8; }
+      to { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    footer {
+      text-align: center;
+      background: #0078ff;
+      color: white;
+      padding: 12px;
+      font-size: 0.85em;
+      border-top: 3px solid #00c6ff;
+      position: relative;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <div class="solar-bg" id="solar-bg"></div>
+
+  <!-- NAVBAR -->
+  <header>
+    <h1>🌞 Circuitech Solar Dashboard</h1>
+    <nav>
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('about') }}">About</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+  </header>
+
+  <!-- CARDS -->
+  <div id="cards-container" class="cards-container">
+    {% for field in fields %}
+    <div class="card" onclick="window.location.href='{{ url_for('detail', field_id=field.id) }}'">
+      <h3>{{ field.name }}</h3>
+      <div class="value">{{ field.data[-1] if field.data else "--" }}</div>
+      <canvas id="chart{{ field.id }}"></canvas>
+    </div>
+    {% endfor %}
+  </div>
+
+  <footer>
+    ☀️ Circuitech | Intelligent Sun Tracking & Solar Cleaning System
+  </footer>
+
+  <!-- LIGHT PARTICLE GENERATION -->
+  <script>
+    const bg = document.getElementById('solar-bg');
+    for (let i = 0; i < 25; i++) {
+      const p = document.createElement('div');
+      p.classList.add('light-particle');
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.animationDuration = 5 + Math.random() * 10 + 's';
+      bg.appendChild(p);
+    }
+  </script>
+
+  <!-- CHARTS -->
+  <script>
+    {% for field in fields %}
+    new Chart(document.getElementById('chart{{ field.id }}'), {
+      type: 'line',
+      data: {
+        labels: {{ field.time | safe }},
+        datasets: [{
+          label: '{{ field.name }}',
+          data: {{ field.data | safe }},
+          borderColor: '#0078ff',
+          backgroundColor: 'rgba(0,120,255,0.1)',
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2,
+          pointRadius: 2
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: false } }
+      }
+    });
+    {% endfor %}
+  </script>
+</body>
+</html>

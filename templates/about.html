@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>About Circuitech</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #f0faff 0%, #ffffff 100%);
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(90deg, #0078ff, #00c6ff);
+      color: white;
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .content {
+      padding: 60px;
+      max-width: 900px;
+      margin: auto;
+      text-align: center;
+    }
+    h1 { color: #0078ff; }
+    p { line-height: 1.6; margin: 20px 0; font-size: 1.1em; }
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: #0078ff;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>About ☀️ Circuitech</h1>
+    <a href="{{ url_for('dashboard') }}" style="color:white;text-decoration:none;">Back to Dashboard</a>
+  </header>
+
+  <div class="content">
+    <h2>Empowering Clean Energy through Automation</h2>
+    <p>
+      Circuitech's Solar Tracker intelligently monitors sunlight intensity, panel efficiency,
+      and cleaning status in real-time. Our system ensures maximum energy output
+      while reducing manual maintenance through smart control and data-driven alerts.
+    </p>
+    <p>
+      Built using IoT sensors, automation logic, and a live web dashboard,
+      Circuitech bridges the gap between renewable energy and smart technology.
+    </p>
+  </div>
+
+  <footer>© 2025 Circuitech | Solar Tracking & Cleaning Project</footer>
+</body>
+</html>

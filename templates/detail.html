@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ field_name }} | Detail View</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f7faff;
+      margin: 20px;
+      text-align: center;
+    }
+    h1 {
+      color: #111;
+    }
+    canvas {
+      margin-top: 20px;
+      max-width: 90%;
+      background: #fff;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    a.button {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #0078ff;
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+    a.button:hover {
+      background: #005fcc;
+    }
+  </style>
+</head>
+<body>
+  <h1>📈 {{ field_name }}</h1>
+  <canvas id="detailChart"></canvas>
+
+  <a href="{{ url_for('index') }}" class="button">⬅ Back to Dashboard</a>
+
+  <script>
+    new Chart(document.getElementById('detailChart'), {
+      type: 'line',
+      data: {
+        labels: {{ time_data | safe }},
+        datasets: [{
+          label: '{{ field_name }}',
+          data: {{ field_data | safe }},
+          borderColor: '#0078ff',
+          tension: 0.3,
+          fill: false
+        }]
+      },
+      options: {
+        scales: {
+          y: { beginAtZero: false }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

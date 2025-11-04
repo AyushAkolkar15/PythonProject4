@@ -1,127 +1,233 @@
-/* global */
-* { box-sizing: border-box; }
+/* ========================
+   GLOBAL STYLES
+======================== */
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #f4f6f9;
-  color: #333;
-  -webkit-font-smoothing: antialiased;
+  font-family: "Poppins", "Segoe UI", sans-serif;
+  background: linear-gradient(to bottom right, #f4f9ff, #e9f6ff);
+  color: #222;
+  overflow-x: hidden;
+  min-height: 100vh;
 }
 
-/* header */
-.header {
-  background: linear-gradient(135deg, #00a0ff, #00c6ff);
+/* ========================
+   HEADER
+======================== */
+header {
+  background: linear-gradient(120deg, #ffcc33, #ffb300, #ff6f00);
+  background-size: 300% 300%;
   color: white;
-  padding: 16px 24px;
+  padding: 24px 32px;
   text-align: center;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 700;
-  letter-spacing: 0.2px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  letter-spacing: 0.3px;
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 100;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  animation: solarGlow 10s ease infinite;
 }
 
-/* logged in info inside header */
-.header .meta {
-  float: right;
-  font-weight: 600;
-  font-size: 14px;
-  margin-top: -4px;
+@keyframes solarGlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
-/* container */
-.container {
-  max-width: 1580px;
-  margin: 28px auto;
-  padding: 0 28px 60px 28px;
+/* ========================
+   CONTAINER
+======================== */
+.cards-container {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 22px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  max-width: 1400px;
+  margin: 40px auto 80px;
+  padding: 0 30px;
 }
 
-/* card */
+/* ========================
+   CARD DESIGN
+======================== */
 .card {
   background: white;
-  border-radius: 14px;
-  padding: 18px;
-  box-shadow: 0 10px 26px rgba(13, 34, 66, 0.06);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
   cursor: pointer;
-  min-height: 260px;
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  overflow: hidden;
 }
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 230, 0, 0.1), rgba(255, 150, 0, 0.15));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
 .card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 18px 36px rgba(13,34,66,0.08);
+  transform: translateY(-8px);
+  box-shadow: 0 14px 28px rgba(255, 153, 0, 0.2);
 }
 
 .card h3 {
-  margin: 4px 0 14px 0;
   font-size: 18px;
   font-weight: 700;
   color: #222;
-}
-
-.value {
-  font-size: 24px;
-  font-weight: 800;
-  color: #007bff;
-  margin-bottom: 12px;
-}
-
-/* Chart box inside card */
-.chart-box {
-  flex: 1;
-  background: #eef4fb;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #8b97a6;
-  font-style: italic;
-  padding: 12px;
-}
-
-/* Cleaning card special */
-.cleaning-info {
-  font-size: 18px;
-  color: #007bff;
-  font-weight: 700;
   margin-bottom: 8px;
 }
 
-/* small screens */
-@media (max-width: 1100px) {
-  .container { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 600px) {
-  .container { grid-template-columns: 1fr; padding: 12px; }
-  .header .meta { display: block; float: none; margin-top: 8px; }
+.value {
+  font-size: 26px;
+  font-weight: 800;
+  color: #ff8c00;
+  margin-bottom: 14px;
 }
 
-/* details page style */
-.details-wrap {
-  max-width: 1000px;
-  margin: 30px auto;
-  padding: 0 20px 80px;
+.chart-box {
+  background: #fffbea;
+  border-radius: 12px;
+  padding: 12px;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
 }
+
+.chart-box canvas {
+  max-height: 140px;
+}
+
+/* ========================
+   CLEANING STATUS CARD
+======================== */
+.cleaning-info {
+  background: linear-gradient(120deg, #00c6ff, #0072ff);
+  color: white;
+  font-weight: 700;
+  text-align: center;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 114, 255, 0.25);
+}
+
+/* ========================
+   ANIMATED SOLAR ICONS
+======================== */
+.card-icon {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-size: 30px;
+  opacity: 0.2;
+  transition: opacity 0.3s ease;
+}
+.card:hover .card-icon {
+  opacity: 0.5;
+}
+
+/* ========================
+   FOOTER - SOLAR WAVES 🌊
+======================== */
+footer {
+  background: linear-gradient(to right, #0077ff, #00c6ff);
+  color: white;
+  text-align: center;
+  padding: 20px 0 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+footer::before {
+  content: "";
+  position: absolute;
+  width: 200%;
+  height: 100px;
+  top: -40px;
+  left: -50%;
+  background: radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.4), transparent 70%);
+  animation: wave 6s ease-in-out infinite;
+}
+
+@keyframes wave {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-25%); }
+}
+
+/* ========================
+   DETAIL PAGE
+======================== */
+.details-wrap {
+  max-width: 1100px;
+  margin: 40px auto;
+  background: white;
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.details-wrap h2 {
+  color: #ff8c00;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
 .back-link {
-  display: inline-block;
-  margin-bottom: 12px;
   color: #007bff;
   text-decoration: none;
   font-weight: 600;
+  display: inline-block;
+  margin-bottom: 12px;
 }
+
 .history-table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 12px;
 }
-.history-table th, .history-table td {
-  text-align: left;
+
+.history-table th,
+.history-table td {
   padding: 10px 8px;
   border-bottom: 1px solid #eee;
+  text-align: left;
+}
+
+.history-table th {
+  background: #fffbf2;
+  color: #ff8c00;
+  font-weight: 700;
+}
+
+/* ========================
+   RESPONSIVE
+======================== */
+@media (max-width: 768px) {
+  header {
+    font-size: 20px;
+    padding: 18px;
+  }
+  .cards-container {
+    padding: 0 16px;
+  }
+  .card {
+    min-height: 220px;
+  }
+  .details-wrap {
+    margin: 20px 10px;
+    padding: 20px;
+  }
 }

@@ -1,130 +1,213 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Dashboard - Sunlight</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>☀️ Solar Tracker & Panel Cleaning Dashboard</title>
+
+  <!-- Chart.js for graphs -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #fffde7);
+      color: #333;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(90deg, #ffcc33, #ff9900);
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8em;
+      font-weight: 700;
+    }
+
+    .header-right {
+      font-weight: 600;
+    }
+
+    .cards-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      padding: 40px;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      padding: 20px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+
+    .card h3 {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .chart-container {
+      height: 200px;
+      margin-top: 10px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      margin: 30px auto;
+      width: 90%;
+      max-width: 1200px;
+      background: rgba(255,255,255,0.8);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .status-item {
+      text-align: center;
+      flex: 1;
+    }
+
+    .status-item h2 {
+      font-size: 1.5em;
+      margin: 0;
+      color: #ff9800;
+    }
+
+    .status-item p {
+      margin: 5px 0 0;
+      font-size: 0.9em;
+      color: #555;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #fff3e0;
+      color: #444;
+      font-size: 0.9em;
+      margin-top: 30px;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+    }
+
+    .sun-animation {
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, #ffeb3b 40%, #ff9800 90%);
+      border-radius: 50%;
+      animation: spin 20s linear infinite;
+      opacity: 0.3;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
 </head>
 <body>
-  <div class="header">
-    ☀️ Sun Light Tracker & Solar Panel Cleaning Dashboard
-    <div class="meta" style="color:white;">
-      {{ session['username'] }} | <a href="{{ url_for('logout') }}" style="color:white;text-decoration:underline;">Logout</a>
+
+  <header>
+    <h1>☀️ Sunlight Tracker & Solar Panel Cleaning Dashboard</h1>
+    <div class="header-right">
+      <span>{{ session['username'] }}</span> |
+      <a href="{{ url_for('logout') }}" style="color: white; text-decoration: underline;">Logout</a>
+    </div>
+  </header>
+
+  <div class="status-bar">
+    <div class="status-item">
+      <h2>98%</h2>
+      <p>Panel Efficiency</p>
+    </div>
+    <div class="status-item">
+      <h2>Clean</h2>
+      <p>Panel Status</p>
+    </div>
+    <div class="status-item">
+      <h2>28°C</h2>
+      <p>Ambient Temperature</p>
+    </div>
+    <div class="status-item">
+      <h2>5.2 kWh</h2>
+      <p>Energy Output</p>
     </div>
   </div>
 
-  <div class="container">
-    <!-- Card 1: Sunlight Intensity (Field 1) -->
-    <!--<div class="card" onclick="location.href='{{ url_for('details', field=1) }}'">
-      <h3>Current Sunlight Intensity</h3>
-      <div class="value" id="val1">-- Lux</div>
-      <div class="chart-box">
-        <canvas id="chart1" style="width:100%;height:160px;"></canvas>
-      </div>
-    </div> -->
-
-    <!-- Card 2: Panel Output (Field 2) -->
-    <div class="card" onclick="location.href='{{ url_for('details', field=2) }}'">
-      <h3>Solar Panel Output (V)</h3>
-      <div class="value" id="val2">-- V</div>
-      <div class="chart-box">
-        <canvas id="chart2" style="width:100%;height:160px;"></canvas>
+  <div class="cards-container">
+    {% for field in fields %}
+    <div class="card" onclick="window.location.href='/detail/{{ field.id }}'">
+      <div class="sun-animation"></div>
+      <h3>{{ field.name }}</h3>
+      <div class="chart-container">
+        <canvas id="chart{{ field.id }}"></canvas>
       </div>
     </div>
-
-    <!-- Card 3: Dust Level (Field 3) -->
-    <div class="card" onclick="location.href='{{ url_for('details', field=3) }}'">
-      <h3>Dust Level on Panel</h3>
-      <div class="value" id="val3">-- Cm</div>
-      <div class="chart-box">
-        <canvas id="chart3" style="width:100%;height:160px;"></canvas>
-      </div>
-    </div>
-
-    <!-- Card 4: Cleaning Status (Field 4) -->
-    <div class="card" onclick="location.href='{{ url_for('details', field=4) }}'">
-      <h3>Cleaning Status</h3>
-      <div class="cleaning-info" id="val4">Idle</div>
-      <p>Last Cleaned: <span id="last_cleaned">--</span></p>
-    </div>
+    {% endfor %}
   </div>
 
-<script>
-  // Utility to fetch JSON from our API
-  async function fetchField(field, results=30) {
-    const resp = await fetch(`/api/field/${field}?results=${results}`);
-    if (!resp.ok) return null;
-    return await resp.json();
-  }
+  <footer>
+    ☀️ Circuitech Solar Monitoring — Tracking sunlight & ensuring clean panels for optimal efficiency.
+  </footer>
 
-  // Create small sparkline-like charts for each card
-  async function initCard(field, chartId, valueElId, suffix="") {
-    const data = await fetchField(field, 30);
-    if (!data) return;
-    const labels = (data.labels || []).map(l => new Date(l).toLocaleTimeString());
-    const values = data.values.map(v => v === null ? null : parseFloat(v));
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
 
-    // Set latest value display (last non-null from end)
-    let latest = "--";
-    for (let i = values.length - 1; i >= 0; --i) {
-      if (values[i] !== null && !isNaN(values[i])) { latest = values[i]; break; }
-    }
-    const valEl = document.getElementById(valueElId);
-    if (valEl) {
-      valEl.textContent = (latest === "--") ? `${latest} ${suffix}` : `${latest} ${suffix}`;
-    }
-
-    const ctx = document.getElementById(chartId).getContext('2d');
-    new Chart(ctx, {
+  <script>
+    {% for field in fields %}
+    new Chart(document.getElementById('chart{{ field.id }}'), {
       type: 'line',
       data: {
-        labels: labels,
+        labels: {{ field.time | safe }},
         datasets: [{
-          label: '',
-          data: values,
-          tension: 0.3,
-          fill: true,
-          pointRadius: 0,
-          borderWidth: 2,
+          label: '{{ field.name }}',
+          data: {{ field.data | safe }},
+          borderColor: '#ff9800',
+          backgroundColor: 'rgba(255, 193, 7, 0.3)',
+          tension: 0.4,
+          fill: true
         }]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
         scales: {
-          x: { display: false },
-          y: { display: false }
+          y: { beginAtZero: false }
         },
-        elements: { line: { borderColor: '#6fb3ff' }, point: { radius: 0 } }
+        plugins: {
+          legend: { display: false }
+        }
       }
     });
-  }
-
-  // Initialize 3 numeric cards + cleaning status
-  initCard(1, 'chart1', 'val1', 'Lux');
-  initCard(2, 'chart2', 'val2', 'W');
-  initCard(3, 'chart3', 'val3', '%');
-
-  // For field 4, show last non-empty value and timestamp
-  (async function() {
-    const res = await fetchField(4, 20);
-    if (!res) return;
-    const values = res.values;
-    const labels = res.labels;
-    // find last non-null value
-    let latest = null, latestIdx = -1;
-    for (let i = values.length - 1; i >= 0; --i) {
-      if (values[i] !== null && values[i] !== "") { latest = values[i]; latestIdx = i; break; }
-    }
-    if (latest !== null) {
-      document.getElementById('val4').textContent = latest;
-      document.getElementById('last_cleaned').textContent = new Date(labels[latestIdx]).toLocaleString();
-    }
-  })();
-
-</script>
+    {% endfor %}
+  </script>
 
 </body>
 </html>
